@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第67回パールレース 戦略ボード v2 — MAUPITI</title>
+<style>
+  :root{
+    --sea:#EEF3F5; --panel:#FBFDFD; --panel2:#F3F7F8;
+    --ink:#1B2E3C; --ink2:#48606F; --ink3:#7A8D99;
+    --line:#C9D6DC; --line2:#DEE8EC;
+    --land:#E8E1CB; --land-edge:#B9AE8C;
+    --accent:#A62B72; --accent-soft:#A62B7218;
+    --kuro:#2E5FB7; --kuro-soft:#2E5FB720;
+    --olive:#8F6A12;
+    --good:#2E7D4F; --warn:#A3651B; --crit:#B03A2E;
+    --good-bg:#2E7D4F14; --warn-bg:#A3651B14; --crit-bg:#B03A2E12;
+    --night:#1B2E3C0F;
+    --s1:#A62B72; --s2:#2E5FB7; --s3:#8F6A12;
+    --mono:"SF Mono",SFMono-Regular,ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --sea:#0E1B26; --panel:#16242F; --panel2:#1B2B38;
+      --ink:#E3ECF1; --ink2:#A7BAC6; --ink3:#71879A;
+      --line:#2E4250; --line2:#243542;
+      --land:#243039; --land-edge:#50626E;
+      --accent:#CE4E96; --accent-soft:#CE4E9622;
+      --kuro:#5E8BE6; --kuro-soft:#5E8BE626;
+      --olive:#B18A28;
+      --good:#5FBA8A; --warn:#D9A45B; --crit:#E07B6E;
+      --good-bg:#5FBA8A1A; --warn-bg:#D9A45B1A; --crit-bg:#E07B6E18;
+      --night:#00000038;
+      --s1:#CE4E96; --s2:#5E8BE6; --s3:#B18A28;
+    }
+  }
+  :root[data-theme="light"]{
+    --sea:#EEF3F5; --panel:#FBFDFD; --panel2:#F3F7F8;
+    --ink:#1B2E3C; --ink2:#48606F; --ink3:#7A8D99;
+    --line:#C9D6DC; --line2:#DEE8EC;
+    --land:#E8E1CB; --land-edge:#B9AE8C;
+    --accent:#A62B72; --accent-soft:#A62B7218;
+    --kuro:#2E5FB7; --kuro-soft:#2E5FB720;
+    --olive:#8F6A12;
+    --good:#2E7D4F; --warn:#A3651B; --crit:#B03A2E;
+    --good-bg:#2E7D4F14; --warn-bg:#A3651B14; --crit-bg:#B03A2E12;
+    --night:#1B2E3C0F;
+    --s1:#A62B72; --s2:#2E5FB7; --s3:#8F6A12;
+  }
+  :root[data-theme="dark"]{
+    --sea:#0E1B26; --panel:#16242F; --panel2:#1B2B38;
+    --ink:#E3ECF1; --ink2:#A7BAC6; --ink3:#71879A;
+    --line:#2E4250; --line2:#243542;
+    --land:#243039; --land-edge:#50626E;
+    --accent:#CE4E96; --accent-soft:#CE4E9622;
+    --kuro:#5E8BE6; --kuro-soft:#5E8BE626;
+    --olive:#B18A28;
+    --good:#5FBA8A; --warn:#D9A45B; --crit:#E07B6E;
+    --good-bg:#5FBA8A1A; --warn-bg:#D9A45B1A; --crit-bg:#E07B6E18;
+    --night:#00000038;
+    --s1:#CE4E96; --s2:#5E8BE6; --s3:#B18A28;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--sea); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic","Noto Sans JP",Meiryo,sans-serif;
+    font-size:15px; line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+
+  /* ---- title block (nautical chart style) ---- */
+  header.tb{
+    border:2px solid var(--ink); background:var(--panel);
+    padding:0; margin-bottom:22px;
+  }
+  .tb-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;
+    border-bottom:1px solid var(--line); padding:10px 18px 8px}
+  .tb-top .kicker{font-size:11px;letter-spacing:.22em;color:var(--ink2);text-transform:uppercase}
+  .tb-main{padding:20px 18px 16px;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:flex-end}
+  h1{margin:0;font-size:clamp(26px,4.4vw,40px);line-height:1.2;letter-spacing:.04em;font-weight:800;text-wrap:balance}
+  h1 small{display:block;font-size:13px;font-weight:600;letter-spacing:.30em;color:var(--accent);margin-top:6px}
+  .tb-meta{display:grid;grid-template-columns:auto auto;gap:2px 16px;font-size:12.5px;color:var(--ink2)}
+  .tb-meta dt{letter-spacing:.08em;color:var(--ink3)}
+  .tb-meta dd{margin:0;font-weight:600;color:var(--ink)}
+  .tb-note{border-top:1px dashed var(--line);padding:9px 18px;font-size:12.5px;color:var(--ink2);background:var(--panel2)}
+  .tb-note b{color:var(--warn)}
+
+  /* ---- stat tiles ---- */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:22px}
+  .tile{background:var(--panel);border:1px solid var(--line);padding:12px 14px 10px}
+  .tile .lb{font-size:11px;letter-spacing:.14em;color:var(--ink3)}
+  .tile .v{font-size:24px;font-weight:800;line-height:1.25;margin-top:2px}
+  .tile .v small{font-size:12px;font-weight:600;color:var(--ink2);margin-left:2px}
+  .tile .sub{font-size:11.5px;color:var(--ink2);margin-top:1px}
+
+  /* ---- sections ---- */
+  section{background:var(--panel);border:1px solid var(--line);margin-bottom:22px;overflow:hidden}
+  .sec-h{display:flex;align-items:baseline;gap:12px;padding:13px 18px 11px;border-bottom:1px solid var(--line)}
+  .sec-h .no{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.1em}
+  .sec-h h2{margin:0;font-size:17px;font-weight:800;letter-spacing:.05em}
+  .sec-h .tag{margin-left:auto;font-size:11px;color:var(--ink3);letter-spacing:.12em}
+  .sec-b{padding:16px 18px}
+  .sec-b > p{max-width:62em}
+
+  /* ---- map ---- */
+  .mapbox{position:relative;background:var(--sea)}
+  .mapbox svg{display:block;width:100%;height:auto}
+  .map-legend{display:flex;flex-wrap:wrap;gap:14px 22px;padding:10px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink2);background:var(--panel)}
+  .map-legend span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:22px;height:0;border-top:3px solid var(--accent)}
+  .sw.kuro{border-top:7px solid var(--kuro);opacity:.5}
+  .sw.wp{width:11px;height:11px;border:2.5px solid var(--accent);border-radius:50%;background:var(--panel)}
+  .sw.land{width:14px;height:11px;background:var(--land);border:1px solid var(--land-edge)}
+
+  /* ---- coordinates table & generic tables ---- */
+  .tblwrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+  th{font-size:11.5px;letter-spacing:.1em;color:var(--ink3);font-weight:700;white-space:nowrap}
+  td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12.5px}
+  tr:last-child td{border-bottom:none}
+
+  /* ---- scenario cards ---- */
+  .scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .scard{border:1px solid var(--line);background:var(--panel2);padding:14px 15px 12px;position:relative}
+  .scard.base{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+  .scard h3{margin:0 0 2px;font-size:15px;font-weight:800}
+  .scard .prob{display:flex;align-items:center;gap:8px;margin:7px 0 9px}
+  .scard .bar{flex:1;height:6px;background:var(--line2)}
+  .scard .bar i{display:block;height:100%;background:var(--ink2)}
+  .scard.base .bar i{background:var(--accent)}
+  .scard .pv{font-family:var(--mono);font-size:12px;color:var(--ink2);white-space:nowrap}
+  .scard p{margin:0;font-size:13px;color:var(--ink2)}
+  .scard .im{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px}
+  .scard .im b{color:var(--ink)}
+  .basetag{position:absolute;top:10px;right:12px;font-size:10px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+
+  /* ---- two-col panels ---- */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:760px){.duo{grid-template-columns:1fr}}
+  .panel{border:1px solid var(--line);background:var(--panel2);padding:14px 16px}
+  .panel h3{margin:0 0 8px;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .panel ul{margin:0;padding-left:1.3em;font-size:13.5px;color:var(--ink2)}
+  .panel li{margin:4px 0}
+  .panel li b{color:var(--ink)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--kuro);flex:none}
+  .dot.m{background:var(--accent)}
+
+  /* ---- action callout ---- */
+  .act{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;margin-top:12px;font-size:13.5px}
+  .act b{color:var(--accent)}
+
+  /* ---- timeline chart ---- */
+  .chartbox{position:relative}
+  .chartbox svg{display:block;width:100%;height:auto}
+  .tt{position:absolute;pointer-events:none;background:var(--ink);color:var(--sea);
+      font-size:12px;line-height:1.6;padding:7px 10px;border-radius:2px;opacity:0;transform:translate(-50%,-105%);
+      white-space:nowrap;font-family:var(--mono);z-index:5}
+  .chart-legend{display:flex;flex-wrap:wrap;gap:16px;padding:8px 18px 2px;font-size:12.5px;color:var(--ink2)}
+  .chart-legend span{display:inline-flex;align-items:center;gap:7px}
+  .cl{width:20px;border-top:3px solid}
+
+  /* ---- legs ---- */
+  .leg{border:1px solid var(--line);background:var(--panel2);margin-bottom:12px}
+  .leg-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 14px;padding:11px 15px 9px;border-bottom:1px solid var(--line2)}
+  .leg-h .lno{font-family:var(--mono);font-weight:700;color:var(--accent);font-size:13px}
+  .leg-h h3{margin:0;font-size:15px;font-weight:800}
+  .leg-h .chips{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:11px;padding:2px 9px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap;font-family:var(--mono)}
+  .chip.n{background:var(--night);border-color:transparent}
+  .leg-b{padding:11px 15px 13px;font-size:13.5px;color:var(--ink2)}
+  .leg-b ul{margin:0;padding-left:1.3em}
+  .leg-b li{margin:4px 0}
+  .leg-b li b{color:var(--ink)}
+  .rule{margin-top:10px;border:1px dashed var(--accent);padding:9px 12px;font-size:13px;background:var(--accent-soft)}
+  .rule b{color:var(--accent)}
+
+  /* ---- status chips ---- */
+  .st{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:2px;letter-spacing:.06em;white-space:nowrap}
+  .st.crit{color:var(--crit);background:var(--crit-bg);border:1px solid var(--crit)}
+  .st.warn{color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn)}
+  .st.good{color:var(--good);background:var(--good-bg);border:1px solid var(--good)}
+
+  /* ---- update timeline ---- */
+  .uplist{list-style:none;margin:0;padding:0}
+  .uplist li{display:grid;grid-template-columns:92px 1fr;gap:14px;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:13.5px}
+  .uplist li:last-child{border-bottom:none}
+  .uplist .d{font-family:var(--mono);font-weight:700;color:var(--accent);white-space:nowrap}
+  .uplist .x{color:var(--ink2)}
+  .uplist .x b{color:var(--ink)}
+
+  footer{font-size:12px;color:var(--ink3);line-height:1.9;padding:4px 2px}
+  footer a{color:var(--kuro)}
+  @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<!-- ============ TITLE BLOCK ============ -->
+<header class="tb">
+  <div class="tb-top">
+    <span class="kicker">Race Strategy Board — Chart No.67</span>
+    <span class="kicker num">Edition v2.0 / 2026-07-18 — for MAUPITI (JPN 5585)</span>
+  </div>
+  <div class="tb-main">
+    <h1>第67回 パールレース<small>蒲郡・ラグナマリーナ沖 → 江の島 190NM</small></h1>
+    <dl class="tb-meta">
+      <dt>スタート</dt><dd class="num">2026-07-24 (金) 11:00</dd>
+      <dt>タイムリミット</dt><dd class="num">2026-07-26 (日) 14:00</dd>
+      <dt>測地系</dt><dd class="num">WGS84</dd>
+      <dt>主催</dt><dd>JSAF 外洋東海・外洋湘南</dd>
+    </dl>
+  </div>
+  <div class="tb-note"><b>v2（スタート6日前）</b>：7/17-18発表の予報・海況で更新し、<b>MAUPITI（TCC 1.112・クラスA）仕様</b>に再計算。7/21-22に潮流・JCOPE確定でv3ドラフト、艇長会議（7/23）後に最終化。</div>
+</header>
+
+<!-- ============ STAT TILES ============ -->
+<div class="tiles">
+  <div class="tile"><div class="lb">公式距離</div><div class="v num">190<small>NM</small></div><div class="sub">SP①基準（③なら183NM）</div></div>
+  <div class="tile"><div class="lb">制限時間</div><div class="v num">51<small>h</small></div><div class="sub">必要平均 3.7kt</div></div>
+  <div class="tile"><div class="lb">MAUPITI</div><div class="v num">1.112<small>TCC</small></div><div class="sub">JPN 5585 / クラスA（36艇中8位）</div></div>
+  <div class="tile"><div class="lb">潮まわり</div><div class="v">小潮→中潮</div><div class="sub">新月7/14・満月7/29</div></div>
+  <div class="tile"><div class="lb">パー（イーブン所要）</div><div class="v num">29:18<small>h</small></div><div class="sub">平均6.5kt ＝ 土曜夕方フィニッシュ</div></div>
+</div>
+
+<!-- ============ MAUPITI ============ -->
+<section>
+  <div class="sec-h"><span class="no">00</span><h2>MAUPITI の勝ち筋</h2><span class="tag">TCC 1.112 / クラスA / パー 29:18:33</span></div>
+  <div class="sec-b">
+    <p style="margin:0 0 12px;font-size:13.5px;color:var(--ink2)">
+      同着シミュレーション表より、MAUPITIが艦隊とイーブンになる所要時間は<b style="color:var(--ink)">29時間18分（平均6.5kt）</b>。
+      このペースならフィニッシュは<b style="color:var(--ink)">土曜16〜17時台＝江の島沖の海風が生きている時間帯</b>。
+      6.0ktに落ちると土曜21時以降となり夜凪帯に突入して1〜3時間を失う。
+      <b style="color:var(--accent)">戦略目標はただ一つ——「土曜19時までにフィニッシュする」。全レグの配分はここから逆算する。</b>
+    </p>
+    <div class="duo">
+      <div class="panel">
+        <h3>直接のライバル（クラスA）</h3>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>艇</th><th class="num">TCC</th><th>対MAUPITI</th></tr></thead>
+          <tbody>
+            <tr><td><b>Crescent IV</b></td><td class="num">1.114</td><td>30hで約3分差。<b>実質ボートフォーボート</b> — 常に位置把握</td></tr>
+            <tr><td><b>SHALLON Ⅷ</b></td><td class="num">1.104</td><td><b>13分以上先着</b>して初めて勝ち。視界内なら引き離す</td></tr>
+            <tr><td>NOFUZO / Hanamizuki</td><td class="num">1.18級</td><td>約1h45m先行されるとイーブン。夜凪の「詰まり」で逆転を狙う</td></tr>
+            <tr><td>MondayNight ほか上位</td><td class="num">1.22+</td><td>先行は織り込み（MNのパーは24:00）。自分のレースに集中</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>ロールコール・ベンチマーク</h3>
+        <div class="tblwrap">
+        <table>
+          <thead><tr><th>時点</th><th class="num">パー 6.5kt</th><th class="num">警戒 6.0kt</th></tr></thead>
+          <tbody>
+            <tr><td>RC① 金23:00</td><td class="num">78NM 天竜川沖</td><td class="num">72NM 浜松沖</td></tr>
+            <tr><td>RC② 土11:00</td><td class="num">156NM 利島回航済</td><td class="num">144NM 利島直前</td></tr>
+            <tr><td>RC③ 土23:00</td><td class="num">FIN 16:41</td><td class="num">FIN 21:10</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="act" style="margin-top:10px"><b>最重要チェック：利島回航がRC②（土11:00）より前か。</b>前なら夕方フィニッシュ圏内、後なら夜凪帯のリスク管理へ切替。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COURSE MAP ============ -->
+<section>
+  <div class="sec-h"><span class="no">01</span><h2>コース全図</h2><span class="tag">概念図 — 航海用ではない</span></div>
+  <div class="mapbox">
+  <svg viewBox="0 0 1000 663" role="img" aria-label="コース概念図：蒲郡沖から伊良湖水道、伊勢湾WP、神島西、的矢湾沖WPを経て遠州灘を東進し利島を回航して江の島へ至る">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+      </marker>
+      <marker id="ark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--kuro)" opacity="0.75"/>
+      </marker>
+    </defs>
+
+    <!-- sea graticule -->
+    <g stroke="var(--line2)" stroke-width="1">
+      <line x1="0" y1="202.7" x2="1000" y2="202.7"/><line x1="0" y1="387" x2="1000" y2="387"/><line x1="0" y1="571.3" x2="1000" y2="571.3"/>
+      <line x1="136.4" y1="0" x2="136.4" y2="663"/><line x1="439.4" y1="0" x2="439.4" y2="663"/><line x1="742.4" y1="0" x2="742.4" y2="663"/>
+    </g>
+    <g fill="var(--ink3)" font-size="10" font-family="var(--mono)">
+      <text x="6" y="199">35°N</text><text x="6" y="383">34°30′N</text><text x="6" y="567">34°N</text>
+      <text x="140" y="656">137°E</text><text x="443" y="656">138°E</text><text x="746" y="656">139°E</text>
+    </g>
+
+    <!-- kuroshio band -->
+    <polyline points="0.0,645.1 227.2,600.8 469.6,552.9 681.8,479.2 833.2,449.7 999.9,482.9"
+      fill="none" stroke="var(--kuro)" stroke-width="34" opacity="0.16" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="0.0,645.1 227.2,600.8 469.6,552.9" fill="none" stroke="var(--kuro)" stroke-width="2" opacity="0.7" marker-end="url(#ark)"/>
+    <polyline points="469.6,552.9 681.8,479.2 833.2,449.7 946,468" fill="none" stroke="var(--kuro)" stroke-width="2" opacity="0.7" marker-end="url(#ark)"/>
+    <text x="470" y="590" fill="var(--kuro)" font-size="14" font-weight="700" opacity="0.9">黒潮（非大蛇行接岸流路・東向き 1〜3kt）</text>
+    <text x="470" y="608" fill="var(--kuro)" font-size="11" opacity="0.75">JAMSTEC 7/1予測：八丈島の北・伊豆半島接近 — 流軸は7/22 JCOPEで要確定</text>
+
+    <!-- land -->
+    <path d="M 0.0,497.6 L 39.4,490.2 63.6,475.5 106.0,468.1 112.1,449.7 110.6,431.3 112.1,416.5 106.0,401.8 97.0,390.7 75.8,379.7 51.5,361.2 24.2,331.7 9.1,294.9 18.2,258.0 30.3,221.2 60.6,195.4 90.9,184.3 81.8,210.1 75.8,239.6 90.9,276.5 112.1,305.9 128.8,320.7 133.3,305.9 133.3,280.1 133.3,254.3 151.5,250.6 166.6,272.8 184.8,276.5 203.0,265.4 221.2,280.1 236.3,294.9 251.5,309.6 236.3,320.7 218.2,328.1 178.8,342.8 154.5,353.9 143.3,356.4 166.6,350.2 203.0,344.6 239.4,339.1 293.9,328.1 333.3,318.8 363.6,313.3 409.0,324.4 454.5,335.4 487.8,346.5 507.5,352.0 518.1,339.1 533.3,302.3 542.4,254.3 563.6,221.2 593.9,199.0 627.2,165.9 657.5,154.8 696.9,169.6 681.8,195.4 671.1,232.2 675.7,276.5 675.7,313.3 684.8,339.1 695.4,350.2 712.0,341.0 728.7,326.2 745.4,309.6 757.5,276.5 766.6,239.6 771.1,210.1 766.6,180.6 772.6,154.8 784.8,136.4 790.8,114.3 809.0,99.5 836.3,88.5 863.5,84.8 887.8,91.0 907.5,86.6 919.6,97.7 924.1,121.6 931.7,143.8 936.3,153.0 960.5,151.1 999.9,143.8 L 1000,0 L 0,0 Z"
+      fill="var(--land)" stroke="var(--land-edge)" stroke-width="1.5"/>
+    <!-- islands -->
+    <ellipse cx="860.5" cy="298.6" rx="16" ry="20" fill="var(--land)" stroke="var(--land-edge)" stroke-width="1.5"/>
+    <circle cx="827.2" cy="380.9" r="6" fill="var(--land)" stroke="var(--land-edge)" stroke-width="1.5"/>
+    <ellipse cx="822.6" cy="440.5" rx="5" ry="12" fill="var(--land)" stroke="var(--land-edge)" stroke-width="1.5"/>
+    <circle cx="133.3" cy="368.6" r="4" fill="var(--land)" stroke="var(--land-edge)" stroke-width="1.2"/>
+    <circle cx="724.2" cy="363.1" r="2.5" fill="var(--land)" stroke="var(--land-edge)" stroke-width="1"/>
+    <ellipse cx="899.9" cy="551.8" rx="12" ry="10" fill="var(--land)" stroke="var(--land-edge)" stroke-width="1.5"/>
+
+    <!-- place labels -->
+    <g fill="var(--ink2)" font-size="12">
+      <text x="212" y="252">蒲郡</text>
+      <text x="330" y="300">遠州灘</text>
+      <text x="497" y="373">御前崎</text>
+      <text x="586" y="252">駿河湾</text>
+      <text x="668" y="372">石廊崎</text>
+      <text x="726" y="352" font-size="10">神子元島</text>
+      <text x="845" y="270">大島</text>
+      <text x="838" y="398" font-weight="700">利島</text>
+      <text x="806" y="452" font-size="10">新島</text>
+      <text x="887" y="577" font-size="10">三宅島</text>
+      <text x="139" y="373" font-size="10">神島</text>
+      <text x="42" y="300">伊勢湾</text>
+      <text x="855" y="140">相模湾</text>
+      <text x="90" y="430" font-size="11">的矢・大王崎</text>
+    </g>
+
+    <!-- course -->
+    <polyline points="194.5,295.7 163.6,326.2 139.4,356.4 103.2,345.6 124.2,370.4 178.9,426.1"
+      fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+    <polyline points="178.9,426.1 409.0,412.8 802.9,398.1" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ar)"/>
+    <polyline points="802.9,398.1 828.7,403.6 840.8,387.0 892.0,92.8" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#ar)"/>
+
+    <!-- waypoint marks -->
+    <g fill="var(--panel)" stroke="var(--accent)" stroke-width="2.5">
+      <circle cx="194.5" cy="295.7" r="6"/>
+      <circle cx="103.2" cy="345.6" r="6"/>
+      <circle cx="178.9" cy="426.1" r="6"/>
+      <circle cx="827.2" cy="380.9" r="9" fill="none" stroke-dasharray="3 3" stroke-width="1.8"/>
+      <circle cx="892.0" cy="92.8" r="6"/>
+    </g>
+    <g font-size="12" font-weight="700" fill="var(--ink)">
+      <text x="205" y="291">START（SP①）</text>
+      <text x="20" y="331">伊勢湾WP</text>
+      <text x="190" y="444">的矢湾沖WP</text>
+      <text x="903" y="90">FINISH 江の島</text>
+    </g>
+    <g font-size="10.5" fill="var(--ink3)" font-family="var(--mono)">
+      <text x="205" y="305">34°44.9N 137°11.5E</text>
+      <text x="14" y="359">34°36.7N 136°53.4E ↺左舷</text>
+      <text x="190" y="458">34°23.6N 137°08.4E ↺左舷</text>
+      <text x="836" y="414">↺左舷回航</text>
+      <text x="903" y="105">35°17.9N 139°29.6E</text>
+    </g>
+
+    <!-- night marker (midnight mid-boat) -->
+    <g transform="translate(387.8,409.1)">
+      <circle r="4" fill="var(--olive)"/>
+      <text x="-2" y="-12" font-size="10.5" fill="var(--olive)" font-weight="700">7/24 24:00頃（5.5kt想定）</text>
+    </g>
+    <!-- irago gate -->
+    <text x="8" y="399" font-size="10.5" fill="var(--crit)" font-weight="700">伊良湖水道＝潮流ゲート</text>
+  </svg>
+  </div>
+  <div class="map-legend">
+    <span><i class="sw"></i>コースライン（約193NM）</span>
+    <span><i class="sw wp"></i>ウェイポイント（左舷回航）</span>
+    <span><i class="sw kuro"></i>黒潮の想定流帯</span>
+    <span><i class="sw land"></i>陸地（概形）</span>
+  </div>
+  <div class="sec-b tblwrap">
+    <table>
+      <thead><tr><th>レグ</th><th class="num">区間距離</th><th class="num">累計</th><th>性格</th></tr></thead>
+      <tbody>
+        <tr><td>スタート → 伊良湖水道</td><td class="num">13 NM</td><td class="num">13</td><td>三河湾の海風・クローズ〜クローズリーチ</td></tr>
+        <tr><td>伊良湖水道 → 伊勢湾WP → 神島西 → 的矢湾沖WP</td><td class="num">25 NM</td><td class="num">38</td><td>潮流ゲート＋大型船輻輳・回航証拠の記録必須</td></tr>
+        <tr><td>的矢湾沖WP → 御前崎沖</td><td class="num">56 NM</td><td class="num">94</td><td><b>1晩目・最重要戦略レグ</b>（沖の黒潮 vs 岸の陸風）</td></tr>
+        <tr><td>御前崎沖 → 石廊崎沖 → 利島</td><td class="num">51 NM</td><td class="num">145</td><td>駿河湾口横断・朝凪リスク・黒潮の押し</td></tr>
+        <tr><td>利島 → 江の島フィニッシュ</td><td class="num">48 NM</td><td class="num">193</td><td>相模湾の南海風でラン → 夜の江の島沖パークアップ注意</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ WEATHER SCENARIOS ============ -->
+<section>
+  <div class="sec-h"><span class="no">02</span><h2>気象シナリオ</h2><span class="tag">7/18時点の予報リサーチ</span></div>
+  <div class="sec-b">
+    <p style="margin:0 0 14px;font-size:13.5px;color:var(--ink2)">
+      台風9号は温帯低気圧化し北日本を通過済み。<b style="color:var(--ink)">7/18現在、活動中の台風なし</b>。
+      3連休（7/18-20）は高気圧がやや後退するが、<b style="color:var(--ink)">連休明け（7/21〜）は太平洋高気圧が再強化</b>し名古屋39℃予想など40℃級の酷暑予報 — レース3日間はこの高気圧圏内に入る公算が高い。
+      大気は不安定傾向が続き<b style="color:var(--ink)">内陸雷雨の夜間流出リスクはv1想定より高め</b>。南海上の新規台風発生は毎日監視。
+    </p>
+    <div class="scen">
+      <div class="scard base">
+        <span class="basetag">BASE PLAN</span>
+        <h3>A：高気圧圏内・海陸風支配</h3>
+        <div class="prob"><div class="bar"><i style="width:65%"></i></div><span class="pv num">〜65% ↑</span></div>
+        <p>傾度風2〜6kt。昼は南寄りの海風8〜14kt、夜は沿岸で北寄りの陸風3〜8kt。朝夕に凪の交代帯。</p>
+        <div class="im"><b>ライトエア戦。</b>夜凪の処理と黒潮の活用が勝負。ミドル艇の所要 35h 前後。</div>
+      </div>
+      <div class="scard">
+        <h3>B：南西の傾度風が入る</h3>
+        <div class="prob"><div class="bar"><i style="width:25%"></i></div><span class="pv num">〜25% ↓</span></div>
+        <p>高気圧の西張り出しで遠州灘〜相模湾に南西10〜18kt。夜もある程度残る。</p>
+        <div class="im"><b>追い風の速いレース。</b>リーチ〜ラン主体、トップ24h前後。沖目＋黒潮が素直に速い。</div>
+      </div>
+      <div class="scard">
+        <h3>C：熱帯擾乱の影響</h3>
+        <div class="prob"><div class="bar"><i style="width:10%"></i></div><span class="pv num">〜10%</span></div>
+        <p>南海上で台風発生。うねり先行・東寄りの風・予報の大幅変化。</p>
+        <div class="im"><b>7/21以降に全面再検討。</b>うねりだけ先に届くケースに注意。出艇判断フローを準備。</div>
+      </div>
+    </div>
+    <div class="act"><b>海陸風の時間割（シナリオA）：</b>海風最盛 11–17時 → 減衰 17–20時 → 陸風（岸〜5NM）21–翌4時 → <b>朝凪 4–9時が最大の敵</b> → 9時以降海風再開。</div>
+  </div>
+</section>
+
+<!-- ============ CURRENT & TIDE ============ -->
+<section>
+  <div class="sec-h"><span class="no">03</span><h2>海象・潮汐</h2></div>
+  <div class="sec-b duo">
+    <div class="panel">
+      <h3><span class="dot"></span>黒潮 — v2で評価を修正</h3>
+      <ul>
+        <li>非大蛇行接岸流路（八丈島の北）継続。<b>伊豆半島・房総に接近、相模湾に暖水流入</b>（JCOPE短期予測）。</li>
+        <li><b>ただし東海沿岸（遠州灘）は西向きの反流が出やすい</b> — コースライン±10NMは逆潮0.5〜1ktのリスク。「とりあえず沖目」は逆効果になり得る。</li>
+        <li>順流が期待できるのは<b>石廊崎〜利島側</b>。ただし予測後半では<b>伊豆半島から離岸に向かう</b>とされ、当日どこまで残るかは未確定。</li>
+        <li>相模湾・大島西水道の<b>北上流はLeg 4の追い手</b>。</li>
+      </ul>
+      <div class="act" style="margin-top:10px"><b>7/22のJCOPE-T更新で確認：</b>(1)黒潮北縁とコースの距離 (2)石廊崎〜利島の残存順流 (3)相模湾の北上流 → Leg 2/3/4の判断ルールを数値で固定。</div>
+    </div>
+    <div class="panel">
+      <h3><span class="dot m"></span>潮汐・月・伊良湖水道</h3>
+      <ul>
+        <li>新月7/14 → 上弦7/21頃 → 満月7/29。レース期間は<b>小潮明け〜中潮</b>（潮流は中位）。</li>
+        <li>月齢≈10：<b>1晩目は深夜0〜1時頃まで月明かり</b>。2晩目はさらに遅くまで。夜のスピン走に有利。</li>
+        <li><b>伊良湖水道</b>（通過想定13〜16時）：中潮でも1.5〜2kt級。<b>下げ潮（南東流＝湾外向き）に乗せる</b>。逆潮なら流軸を外し縁の緩流帯へ。</li>
+        <li>7/24の転流時刻は海保潮流推算で取得（v2に記載予定）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TIMELINE CHART ============ -->
+<section>
+  <div class="sec-h"><span class="no">04</span><h2>距離–時間ダイアグラム</h2><span class="tag">MAUPITI パー vs 警戒ライン</span></div>
+  <div class="chart-legend">
+    <span><i class="cl" style="border-color:var(--s1)"></i><b>MAUPITI パー 6.5kt</b></span>
+    <span><i class="cl" style="border-color:var(--s2)"></i>ミドル 5.5kt</span>
+    <span><i class="cl" style="border-color:var(--s3)"></i>スロー 4.5kt</span>
+    <span style="color:var(--ink3)">■ 夜間帯（18:50–4:50）　┆ ロールコール</span>
+  </div>
+  <div class="chartbox" id="cbox">
+  <svg id="dchart" viewBox="0 0 960 440" role="img" aria-label="距離時間ダイアグラム。速い艇は土曜16時台、ミドルは土曜22時台、スロー艇は日曜6時前にフィニッシュする想定">
+    <!-- night bands -->
+    <rect x="195.5" y="30" width="167.8" height="350" fill="var(--night)"/>
+    <rect x="598.3" y="30" width="167.9" height="350" fill="var(--night)"/>
+    <text x="602" y="72" font-size="9.5" fill="var(--crit)" opacity="0.85">土19時〜 江の島沖 夜凪帯（フィニッシュ回避目標）</text>
+    <!-- waypoint gridlines -->
+    <g stroke="var(--line2)" stroke-width="1">
+      <line x1="64" y1="356.4" x2="920" y2="356.4"/><line x1="64" y1="311.1" x2="920" y2="311.1"/>
+      <line x1="64" y1="209.6" x2="920" y2="209.6"/><line x1="64" y1="157.0" x2="920" y2="157.0"/>
+      <line x1="64" y1="117.1" x2="920" y2="117.1"/><line x1="64" y1="30" x2="920" y2="30"/>
+    </g>
+    <g fill="var(--ink3)" font-size="10.5">
+      <text x="60" y="360" text-anchor="end">伊良湖 13</text>
+      <text x="60" y="315" text-anchor="end">的矢 38</text>
+      <text x="60" y="213" text-anchor="end">御前崎 94</text>
+      <text x="60" y="161" text-anchor="end">石廊崎 123</text>
+      <text x="60" y="121" text-anchor="end">利島 145</text>
+      <text x="60" y="34" text-anchor="end">FIN 193</text>
+      <text x="60" y="384" text-anchor="end">0 NM</text>
+    </g>
+    <!-- roll call markers -->
+    <g stroke="var(--ink3)" stroke-width="1" stroke-dasharray="2 4">
+      <line x1="265.4" y1="30" x2="265.4" y2="380"/><line x1="466.8" y1="30" x2="466.8" y2="380"/><line x1="668.3" y1="30" x2="668.3" y2="380"/>
+    </g>
+    <g fill="var(--ink3)" font-size="9.5">
+      <text x="269" y="44">RC① 金23:00</text><text x="470" y="44">RC② 土11:00</text><text x="672" y="44">RC③ 土23:00</text>
+    </g>
+    <!-- time limit -->
+    <line x1="920" y1="30" x2="920" y2="380" stroke="var(--crit)" stroke-width="2"/>
+    <text x="914" y="46" fill="var(--crit)" font-size="10.5" font-weight="700" text-anchor="end">TIME LIMIT 日14:00</text>
+    <!-- axis -->
+    <line x1="64" y1="380" x2="920" y2="380" stroke="var(--ink3)" stroke-width="1.2"/>
+    <g fill="var(--ink3)" font-size="10.5" text-anchor="middle" font-family="var(--mono)">
+      <text x="64" y="399">金11:00</text><text x="181.5" y="399">18</text>
+      <text x="282.2" y="399">土0:00</text><text x="382.9" y="399">6</text><text x="483.6" y="399">12</text><text x="584.3" y="399">18</text>
+      <text x="685.0" y="399">日0:00</text><text x="785.7" y="399">6</text><text x="886.4" y="399">12</text>
+    </g>
+    <!-- series -->
+    <line x1="64" y1="380" x2="562.3" y2="30" stroke="var(--s1)" stroke-width="2.5" class="s1"/>
+    <line x1="64" y1="380" x2="652.9" y2="30" stroke="var(--s2)" stroke-width="2.5" class="s2"/>
+    <line x1="64" y1="380" x2="783.8" y2="30" stroke="var(--s3)" stroke-width="2.5" class="s3"/>
+    <!-- endpoints -->
+    <circle cx="562.3" cy="30" r="5" fill="var(--s1)" stroke="var(--panel)" stroke-width="2"/>
+    <circle cx="652.9" cy="30" r="5" fill="var(--s2)" stroke="var(--panel)" stroke-width="2"/>
+    <circle cx="783.8" cy="30" r="5" fill="var(--s3)" stroke="var(--panel)" stroke-width="2"/>
+    <g font-size="10.5" font-weight="700">
+      <text x="556" y="18" fill="var(--s1)" text-anchor="middle">土16:41</text>
+      <text x="652.9" y="18" fill="var(--s2)" text-anchor="middle">土22:05</text>
+      <text x="783.8" y="18" fill="var(--s3)" text-anchor="middle">日5:55</text>
+    </g>
+    <!-- hover -->
+    <line id="xh" x1="0" y1="30" x2="0" y2="380" stroke="var(--ink)" stroke-width="1" opacity="0"/>
+    <rect id="hitr" x="64" y="30" width="856" height="350" fill="transparent"/>
+  </svg>
+  <div class="tt" id="tt"></div>
+  </div>
+  <div class="sec-b">
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>通過点</th><th class="num">累計</th><th class="num">MAUPITI 6.5kt</th><th class="num">5.5kt</th><th class="num">4.5kt</th></tr></thead>
+      <tbody>
+        <tr><td>伊良湖水道</td><td class="num">13</td><td class="num">金 13:00</td><td class="num">金 13:22</td><td class="num">金 13:53</td></tr>
+        <tr><td>的矢湾沖WP</td><td class="num">38</td><td class="num">金 16:51</td><td class="num">金 17:55</td><td class="num">金 19:27</td></tr>
+        <tr><td>御前崎沖</td><td class="num">94</td><td class="num">土 01:28</td><td class="num">土 04:05</td><td class="num">土 07:53</td></tr>
+        <tr><td>石廊崎沖</td><td class="num">123</td><td class="num">土 05:55</td><td class="num">土 09:22</td><td class="num">土 14:20</td></tr>
+        <tr><td>利島回航</td><td class="num">145</td><td class="num">土 09:18</td><td class="num">土 13:22</td><td class="num">土 19:13</td></tr>
+        <tr><td>フィニッシュ</td><td class="num">193</td><td class="num">土 16:41</td><td class="num">土 22:05</td><td class="num">日 05:55</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="act"><b>MAUPITIベンチマーク：</b>RC①（金23:00）で78NM＝天竜川沖（72NM未満なら警戒）。<b>RC②（土11:00）までに利島回航が見えていれば「土曜19時前フィニッシュ」圏内</b>。6.5ktと6.0ktの差は、夕方フィニッシュか夜凪帯突入かの差。RC③で未了なら完走優先へ切替。</div>
+  </div>
+</section>
+
+<!-- ============ LEG STRATEGY ============ -->
+<section>
+  <div class="sec-h"><span class="no">05</span><h2>レグ別戦略</h2></div>
+  <div class="sec-b">
+
+    <div class="leg">
+      <div class="leg-h"><span class="lno">LEG 0</span><h3>スタート 〜 三河湾口</h3>
+        <div class="chips"><span class="chip">0–13NM</span><span class="chip">金 昼</span></div></div>
+      <div class="leg-b"><ul>
+        <li>スタートポイントは風況によりRCが①〜③から選択（艇長会議で通告）。ライトエアなら湾口寄り②③・予告信号は11:25/11:55に繰り下げ。</li>
+        <li>11〜12時は三河湾の海風（南〜南西）立ち上がり。最初のレグは<b>タイトなクローズ〜クローズリーチ</b>の公算。</li>
+        <li><b>クリーンエア最優先</b>。有利エンドより「第一シフトで自由に動ける位置」。渥美半島側の海風が先に安定しやすいが、浅所と定置網に注意。</li>
+        <li><b>三河湾危険水域MAP</b>：竹島周辺①・三河大島の砂州/仏岩③④・タカダカセ⑤・<b>姫島周辺の浅発⑥（SP①想定海面の近傍）</b>をプロット。湾内を横断する<b>大型船常用航路</b>はAIS監視で横切る。</li>
+        <li>クラスAのCrescent IV（TCC 1.114）/ SHALLON Ⅷ（1.104）の位置は序盤から把握。</li>
+      </ul></div>
+    </div>
+
+    <div class="leg">
+      <div class="leg-h"><span class="lno">LEG 1</span><h3>伊良湖水道 → 伊勢湾WP → 神島西 → 的矢湾沖WP</h3>
+        <div class="chips"><span class="chip">13–38NM</span><span class="chip">金 午後</span></div></div>
+      <div class="leg-b"><ul>
+        <li><b>航行安全最優先（海保・航路航法資料反映）</b>：50m未満のMAUPITIに航路航行義務はないが<b>巨大船（200m超）の進路を避ける義務</b>あり。横断は直角に近く最短時間で、航路内での不用意なタックは避ける。伊勢湾海上交通センターの情報聴取＋管制信号で大型船の出入りを予測。</li>
+        <li>コースは航路帯を<b>2回横切る</b>形（水道→伊勢湾WP→神島西→的矢）。1回目の横断前に2回目のプランまで決める。</li>
+        <li><b>危険水域⑯「伊良湖水道周辺の三角波」</b>：風潮逆行時は急峻な波。水道進入前にセールプラン確定・ハーネス着用。</li>
+        <li>潮流ゲートのタイミングで所要±1時間以上動く（→ 03 潮汐）。</li>
+        <li><b>各WPで回航証拠を記録</b>（航跡ログ／GPS画面写真／AIS。SI 9.3）。担当者を決めておく。</li>
+        <li>夕方に掛かる艇は鳥羽〜的矢沿岸の海風減衰と多数の定置網に注意。</li>
+      </ul></div>
+    </div>
+
+    <div class="leg">
+      <div class="leg-h"><span class="lno">LEG 2</span><h3>的矢湾沖WP → 遠州灘 → 御前崎沖　※最重要</h3>
+        <div class="chips"><span class="chip">38–94NM</span><span class="chip n">金夜 → 土明け方</span></div></div>
+      <div class="leg-b"><ul>
+        <li>コースラインは御前崎の南約10NM。伝統の分かれ目「沖の流れ vs 岸の陸風」——<b>v2ではJCOPEが東海沿岸の西向き反流を示唆</b>し、評価が変わった。</li>
+        <li><b>風が残っていればコースラインをまっすぐ</b>（根拠なき沖出しは反流で逆効果）。夜凪なら<b>岸3〜5NMの陸風帯へ</b>（反流も岸際は弱い想定）。</li>
+        <li><b>沖出し（コース南15NM+）は7/22 JCOPEで黒潮北縁がコース南15NM以内と確認できた場合のみ</b>の限定オプション。</li>
+        <li>岸から5〜10NMの中間帯は「陸風も流れも取れない死に水域」。<b>滞在しない</b>。</li>
+      </ul>
+      <div class="rule"><b>判断ルール（v2）：</b>19:00と23:00に実測風・対地速度（潮の実測差）・最新予報をレビューし「ライン直進」か「岸寄せ」を宣言。日没時に風が残っていれば直進、20時までに完全に落ちたら岸。<b>このレグを動きながら過ごせれば朝凪前に御前崎を回れる＝パー維持の分水嶺。</b></div>
+      </div>
+    </div>
+
+    <div class="leg">
+      <div class="leg-h"><span class="lno">LEG 3</span><h3>御前崎沖 → 駿河湾口 → 石廊崎 → 利島</h3>
+        <div class="chips"><span class="chip">94–145NM</span><span class="chip">土 朝〜昼</span></div></div>
+      <div class="leg-b"><ul>
+        <li>御前崎は地形加速（南西時+5kt目安）。<b>夜のうちに御前崎を越えて湾口横断へ入る</b>のが理想配分。</li>
+        <li>駿河湾口中央は9〜11時の海風再開まで無風帯になりやすい（朝凪リスク）。</li>
+        <li>石廊崎〜神子元島は流れが複雑。神子元島の南を素直に通す。<b>接岸が残っていれば東〜北東流のボーナス</b>（離岸が進むと弱い — 7/22 JCOPEで確認）。</li>
+        <li><b>利島は左舷回航</b>：西から接近→南側通過→東側で北へ変針。島影の乱れは大きく、風向に応じ1〜2NMクリアランス。</li>
+      </ul></div>
+    </div>
+
+    <div class="leg">
+      <div class="leg-h"><span class="lno">LEG 4</span><h3>利島 → 相模湾 → 江の島フィニッシュ</h3>
+        <div class="chips"><span class="chip">145–193NM</span><span class="chip n">土 午後〜夜</span></div></div>
+      <div class="leg-b"><ul>
+        <li>ほぼ真北48NM。土曜午後に湾へ入れれば<b>南の海風でスピンラン</b>（12kt前後）＋<b>暖水流入に伴う北上流</b>でMAUPITIのベストレグ。<b>目標：19時までにフィニッシュ</b>。18時時点で残5NM以上なら岸寄せを早める。</li>
+        <li><b>江の島沖2〜5NMは21時以降パークアップ常習</b>。夕方の海風があるうちに湘南沿岸へ詰め切る。夜は岸寄りのわずかな陸風を拾う（定置網の外側）。</li>
+        <li>フィニッシュ手順：<b>残り5NMで本部へ電話（0466-21-7660）→ VHF 73ch → マークを右に見てライン通過</b>。夜間はセール番号を照射。</li>
+        <li><b>フィニッシュ周辺の定置網・刺し網をチャートに事前プロット</b>——刺し網（N35°17.9′付近）はマークのすぐ北。</li>
+      </ul></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ OPS ============ -->
+<section>
+  <div class="sec-h"><span class="no">06</span><h2>運用 — 通信・ワッチ・暑熱</h2></div>
+  <div class="sec-b duo">
+    <div class="panel">
+      <h3>ロールコール（違反=1回10分ペナルティ）</h3>
+      <div class="tblwrap">
+      <table>
+        <thead><tr><th></th><th>指定時刻</th><th>報告時間帯</th></tr></thead>
+        <tbody>
+          <tr><td class="num">RC①</td><td class="num">金 23:00</td><td class="num">G1 23:00– / G2 23:30–（メールは23:00–23:30）</td></tr>
+          <tr><td class="num">RC②</td><td class="num">土 11:00</td><td class="num">G1 11:00– / G2 11:30–</td></tr>
+          <tr><td class="num">RC③</td><td class="num">土 23:00</td><td class="num">G1 23:00– / G2 23:30–</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul style="margin-top:8px">
+        <li>報告先：本部（江の島）<b class="num">0466-21-7660</b>（衛星携帯からは 0081-466-21-7660）／メール推奨 <b>pearl.jsaf@gmail.com</b>（SMS不可）。</li>
+        <li>担当＋予備担当を事前指名。衛星携帯必携。トラッカーはフィニッシュ後8時間以内に返却。</li>
+        <li><b>SI 3.3：外部気象情報の取得はRRS41の対象外</b> → 6時間毎の予報更新を艇内ルーチン化。</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>ワッチ体制と暑熱対策 <span class="st crit">最重要安全課題</span></h3>
+      <ul>
+        <li>3〜4時間交代の2ワッチ制。<b>19:00/23:00の戦略レビュー、伊良湖水道・利島回航・フィニッシュ前はオールハンズ</b>。</li>
+        <li>ベストのライトエアヘルムを凪の時間帯（20–24時・3–6時）に配置。月明かりのある前半ワッチにスピンワーク。</li>
+        <li>日中甲板は体感40℃級。<b>飲料水は1人1日3L+予備</b>、経口補水液・塩分タブレット、UVウェア、海水散布。</li>
+        <li>直射日光下の連続配置は1時間以内でローテーション。ワッチ交代時に熱中症チェックをルーチン化。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RISK ============ -->
+<section>
+  <div class="sec-h"><span class="no">07</span><h2>リスクレジスター</h2></div>
+  <div class="sec-b tblwrap">
+    <table>
+      <thead><tr><th>リスク</th><th>レベル</th><th>監視・対策</th></tr></thead>
+      <tbody>
+        <tr><td>熱中症</td><td><span class="st crit">CRIT</span></td><td>→ 06 の暑熱対策。ワッチ交代時チェックを義務化</td></tr>
+        <tr><td>台風・熱帯擾乱の新規発生</td><td><span class="st warn">WATCH</span></td><td>7/17以降毎日、気象庁・ECMWF・JTWCを確認。7/21時点で存在すれば戦略全面見直し＋出艇判断フロー</td></tr>
+        <tr><td>雷雨（内陸発生→海上流出）</td><td><span class="st warn">WATCH</span></td><td>午後〜夜のレーダー監視。積乱雲接近時はスピン早期回収・テザー再確認</td></tr>
+        <tr><td>大型船（伊良湖水道・沿岸航路）</td><td><span class="st warn">WATCH</span></td><td>AIS常時ワッチ。夜間はIRPCAS適用（18:50–4:50）を全員周知</td></tr>
+        <tr><td>定置網・漁具</td><td><span class="st warn">WATCH</span></td><td>伊良湖〜神島、御前崎沿岸、江の島沖（SI座標をプロット済みに）。夜の岸寄せは網の外側深度を決めてから</td></tr>
+        <tr><td>伊良湖水道の三角波（危険水域⑯）</td><td><span class="st warn">WATCH</span></td><td>風潮逆行時は急峻な波。進入前にセールプラン確定・ハーネス・ハッチ閉鎖</td></tr>
+        <tr><td>三河湾内の浅所・岩礁（①③④⑤⑥ほか）</td><td><span class="st warn">WATCH</span></td><td>危険水域MAPをチャートにプロット。回航・スタート待機海面でも留意</td></tr>
+        <tr><td>遠州灘の西向き反流</td><td><span class="st warn">WATCH</span></td><td>「沖に出れば流れが取れる」思い込み禁止。JCOPEの根拠なき沖出しをしない</td></tr>
+        <tr><td>タイムリミットDNF</td><td><span class="st good">PLAN</span></td><td>RC③で残距離÷残時間&gt;4.5ktなら最短距離・完走優先へ切替</td></tr>
+        <tr><td>リタイア時の手順</td><td><span class="st good">PLAN</span></td><td>避難港リスト（鳥羽・安乗・御前崎・下田・稲取・伊東）。レース旗降下→艇責任者が本部へ直接報告→入港までロールコール継続</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ UPDATE PLAN ============ -->
+<section>
+  <div class="sec-h"><span class="no">08</span><h2>更新計画（v2/v3へ）</h2></div>
+  <div class="sec-b">
+    <ul class="uplist">
+      <li><span class="d">済 7/17-18</span><span class="x">黒潮確認・週間予報更新 → <b>本ボード（v2）に反映済み</b></span></li>
+      <li><span class="d">7/20–21</span><span class="x">GPV/MSM・ECMWFで初日の詳細風況。<b>伊良湖水道の転流時刻</b>（7/24）取得。台風チェック</span></li>
+      <li><span class="d">7/22 水</span><span class="x">JCOPE-T最新で<b>(1)黒潮北縁との距離 (2)石廊崎〜利島の残存順流 (3)相模湾北上流</b>を確認 → Leg 2/3/4の判断ルールを数値で固定（v3ドラフト）</span></li>
+      <li><span class="d">7/23 木</span><span class="x"><b>艇長会議15:00</b>でスタートポイント・予告信号確定 → v3最終化。乗員変更17:00締切</span></li>
+      <li><span class="d">7/24 金</span><span class="x">8:30まで<b>帆走指示書変更の掲示確認</b>。最新GPVで海風立ち上がり時刻を最終確認 → <b>11:00スタート</b></span></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  出典：気象庁 週間予報・台風情報・短期予報解説資料（7/16）／tenki.jp 2週間天気（7/16）・7/17解説「連休明けは40℃の酷暑か」／ウェザーニュース週間天気（7/16-18）／JAMSTEC 黒潮親潮ウォッチ 短期・長期予測（7/1発表）／海上保安庁 海洋速報・潮流推算・伊良湖水道航路航法資料／第67回パールレース公示（6/20変更版）・帆走指示書・通信要項v1・エントリーリスト（同着シミュレーション）・三河湾危険水域MAP・ラグナマリーナ施設MAP。<br>
+  本ボードは戦略検討用の概念図であり、航海用海図・公式文書の代替ではない。最終判断は艇長の責任において行うこと。 v2.0 — 2026-07-18 作成（v1: 7/16）。
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var svg = document.getElementById('dchart');
+  var box = document.getElementById('cbox');
+  var tt  = document.getElementById('tt');
+  var xh  = document.getElementById('xh');
+  var X0=64, X1=920, H=51, Y0=380, Y1=30, D=193;
+  var speeds=[[6.5,'速'],[5.5,'中'],[4.5,'遅']];
+  var secs=[[0,'三河湾'],[13,'伊良湖〜的矢'],[38,'遠州灘'],[94,'駿河湾口'],[123,'石廊崎〜利島'],[145,'相模湾'],[193,'FIN']];
+  function secName(d){ var s=secs[0][1]; for(var i=0;i<secs.length;i++){ if(d>=secs[i][0]) s=secs[i][1];} return s;}
+  function clock(h){
+    var m=Math.round(h*60), day=Math.floor((m+660)/1440), hh=Math.floor(((m+660)%1440)/60), mm=(m+660)%60;
+    var dn=['金','土','日'][day]||'日';
+    return dn+' '+hh+':'+(mm<10?'0':'')+mm;
+  }
+  svg.addEventListener('mousemove', function(ev){
+    var r=svg.getBoundingClientRect();
+    var px=(ev.clientX-r.left)*960/r.width;
+    if(px<X0||px>X1){ tt.style.opacity=0; xh.style.opacity=0; return;}
+    var h=(px-X0)/(X1-X0)*H;
+    xh.setAttribute('x1',px); xh.setAttribute('x2',px); xh.style.opacity=.45;
+    var rows='<b>'+clock(h)+'</b>（スタート+'+h.toFixed(1)+'h）';
+    speeds.forEach(function(s){
+      var d=Math.min(s[0]*h,D);
+      rows+='<br>'+s[1]+' '+s[0]+'kt: '+d.toFixed(0)+'NM '+(d>=D?'FIN':secName(d));
+    });
+    tt.innerHTML=rows;
+    tt.style.opacity=1;
+    tt.style.left=(ev.clientX-r.left)/r.width*100+'%';
+    var py=(ev.clientY-r.top);
+    tt.style.top=Math.max(py-8,54)+'px';
+  });
+  svg.addEventListener('mouseleave', function(){ tt.style.opacity=0; xh.style.opacity=0; });
+})();
+</script>
+</body></html>
